@@ -1,2 +1,5 @@
 *.mp4
 *tar*
+__pycache__/
+*.py[cod]
+Session.vim

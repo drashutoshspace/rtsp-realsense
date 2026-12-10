@@ -1,0 +1,20 @@
+[Unit]
+Description=RealSense RGB-D Streaming (4 Cameras)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=ur_not_ready
+WorkingDirectory=/opt/rtsp-realsense
+
+ExecStart=/usr/bin/bash /opt/rtsp-realsense/camera-rgbd-watchdog.sh
+
+Restart=always
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=15
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

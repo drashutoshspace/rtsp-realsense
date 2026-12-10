@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Installing dependencies: curl, tar, ffmpeg, v4l-utils..."
+echo "Installing dependencies: curl, tar, ffmpeg, v4l-utils, psmisc..."
 sudo apt-get update
-sudo apt-get install -y curl tar ffmpeg v4l-utils
+sudo apt-get install -y curl tar ffmpeg v4l-utils psmisc
 
 # Setup variables
 VERSION="v1.13.0"

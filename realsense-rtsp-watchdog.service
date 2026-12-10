@@ -1,0 +1,18 @@
+[Unit]
+Description=Keep the three RealSense RTSP streams running
+Requires=rtsp-simple-server.service
+After=rtsp-simple-server.service systemd-udevd.service
+
+[Service]
+Type=simple
+User=shami
+Group=plugdev
+ExecStart=/opt/rtsp-realsense/camera-watchdog.sh
+Restart=always
+RestartSec=3
+KillMode=control-group
+TimeoutStopSec=10
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
