@@ -7,12 +7,12 @@ to the physical camera's serial number and stays the same after reboots:
 
 | Camera serial | RTSP path | VR view |
 | --- | --- | --- |
-| `346543061171` | `realsense0` | Rear/main |
-| `235123071229` | `realsense1` | Side |
-| `235123072981` | `realsense2` | Side |
+| `346543061171` | `head_ur5e` | Rear/main |
+| `235123071229` | `wrist_left_ur5e` | Side |
+| `235123072981` | `wrist_right_ur5e` | Side |
 
 For example, the rear camera publishes at
-`rtsp://<this-pc-ip>:8554/realsense0`. A new, unlisted RealSense camera uses
+`rtsp://<this-pc-ip>:8554/head_ur5e`. A new, unlisted RealSense camera uses
 `realsense-<serial>` until it is assigned a named path in `camera-paths.conf`.
 Press Ctrl+C to stop all streams. Restart the streaming script after changing
 its path mapping.
@@ -37,7 +37,7 @@ the command-line tools with `sudo apt-get install ffmpeg v4l-utils psmisc sudo`.
 Use `./stream-depth-rtsp.sh` for original 16-bit depth samples used for distance
 measurements. It offers a camera menu and uses the same serial mapping, with
 `-depth` appended to each path. The rear camera publishes at
-`rtsp://<this-pc-ip>:8554/realsense0-depth`.
+`rtsp://<this-pc-ip>:8554/head_ur5e-depth`.
 
 The sender requires Python 3, `numpy`, `pyrealsense2`, FFmpeg with `libx264`, and
 an already running MediaMTX server. The receiver requires Python 3, `numpy`,
@@ -71,7 +71,7 @@ python3 -m pip install numpy opencv-python
   --rtsp-base rtsp://127.0.0.1:8554
 
 # On the receiving machine, save one frame and its metadata (new file only):
-python3 depth_rtsp.py receive 'rtsp://<camera-pc-ip>:8554/realsense0-depth' \
+python3 depth_rtsp.py receive 'rtsp://<camera-pc-ip>:8554/head_ur5e-depth' \
   --output depth.npz
 ```
 
@@ -81,10 +81,10 @@ Run the viewer in a second terminal on a computer with a desktop display:
 
 ```bash
 # On this camera PC (system Python already has the required packages):
-/usr/bin/python3 depth_rtsp.py view rtsp://127.0.0.1:8554/realsense0-depth
+/usr/bin/python3 depth_rtsp.py view rtsp://127.0.0.1:8554/head_ur5e-depth
 
 # On another computer, copy depth_rtsp.py there and replace <camera-pc-ip>:
-python3 depth_rtsp.py view 'rtsp://<camera-pc-ip>:8554/realsense0-depth' --max-depth 5
+python3 depth_rtsp.py view 'rtsp://<camera-pc-ip>:8554/head_ur5e-depth' --max-depth 5
 ```
 
 The viewer reconstructs the original depth and colorizes it for display. Move
@@ -123,7 +123,7 @@ For continuous processing, copy `depth_rtsp.py` to the receiver and use:
 from contextlib import closing
 from depth_rtsp import receive_frames
 
-with closing(receive_frames("rtsp://<camera-pc-ip>:8554/realsense0-depth")) as frames:
+with closing(receive_frames("rtsp://<camera-pc-ip>:8554/head_ur5e-depth")) as frames:
     for depth, metadata in frames:
         # Example: distance along the depth camera's Z axis at pixel (320, 240).
         value = int(depth[240, 320])
@@ -165,10 +165,10 @@ depth over TCP. `camera-rgbd.conf` assigns stable SDK serials to the paths:
 
 | SDK serial | RGB RTSP path | Depth TCP port |
 | --- | --- | --- |
-| `336222301245` | `realsense0` | `8760` |
-| `230322271562` | `realsense1` | `8761` |
-| `230322270462` | `realsense2` | `8762` |
-| `244422300930` (D455F) | `realsense3` | `8763` |
+| `336222301245` | `head_ur5e` | `8760` |
+| `230322271562` | `wrist_left_ur5e` | `8761` |
+| `230322270462` | `wrist_right_ur5e` | `8762` |
+| `244422300930` (D455F) | `aux_d455f` | `8763` |
 
 Run `sudo ./install-rgbd-service.sh` to copy the four-camera config, publisher,
 and watchdog into `/opt/rtsp-realsense`, install the systemd unit, and restart
@@ -178,6 +178,6 @@ current camera before adding it to the service.
 
 Check active streams with `systemctl status realsense-rgbd-watchdog` and
 `journalctl -u realsense-rgbd-watchdog -f`. RTSP consumers can probe
-`rtsp://<this-pc-ip>:8554/realsense3` with `ffprobe` or `ffplay`.
+`rtsp://<this-pc-ip>:8554/aux_d455f` with `ffprobe` or `ffplay`.
 The earlier V4L2-only `realsense-rtsp-watchdog.service` is not the active
 service on this PC.
